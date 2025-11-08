@@ -1,7 +1,16 @@
 <?php
 header('Content-Type: application/json');
+require_once 'class/dispositivosClass.php';
+require './vendor/autoload.php';
+use WebSocket\Client;
 
-require_once 'class/conexao.php';
+
+if (isset($_GET['refresh']) && $_GET['refresh'] == 'true') {
+  $grupo = 'GRUPOGSP';
+  sendRefreshCommand($grupo);
+  echo json_encode(['status' => 'Refresh enviado para o grupo ' . $grupo]);
+  exit;
+}
 
 if (!isset($_GET['codigo'])) {
   echo json_encode(['error' => 'Código do dispositivo não informado']);
@@ -11,20 +20,8 @@ if (!isset($_GET['codigo'])) {
 $codigo = $_GET['codigo'];
 $ipLocal = $_SERVER['SERVER_ADDR'];
 
-// print_r($ipLocal);
-// die();
-
-
 try {
-  $db = new conexao();
-  $conn = $db->getConexao();
-
-  // Busca o id do dispositivo pelo código
-  $stmt = $conn->prepare("SELECT id FROM dispositivos WHERE codigo = :codigo LIMIT 1");
-  $stmt->bindValue(':codigo', $codigo);
-  $stmt->execute();
-
-  $dispositivo = $stmt->fetch(PDO::FETCH_ASSOC);
+  $dispositivo = (new dispositivosClass())->retornaDispositivo($codigo);
 
   if (!$dispositivo) {
     echo json_encode(['error' => 'Dispositivo não encontrado']);
@@ -32,43 +29,43 @@ try {
   }
 
   $id_dispositivo = $dispositivo['id'];
+  $videos = (new dispositivosClass())->retornaVideo($id_dispositivo);
 
-  $stmt2 = $conn->prepare("
-    SELECT v.url, v.grupo
-    FROM dispositivo_video dv
-    INNER JOIN videos v ON dv.id_video = v.id_video
-    WHERE dv.id_dispositivo = :id_dispositivo
-    LIMIT 1
-  ");
-  $stmt2->bindValue(':id_dispositivo', $id_dispositivo);
-  $stmt2->execute();
-
-  $video = $stmt2->fetch(PDO::FETCH_ASSOC);
-
-  if (!$video) {
+  if (!$videos || count($videos) === 0) {
     echo json_encode(['error' => 'Nenhum vídeo associado']);
     exit;
   }
 
-  // 10.0.2.2 emulador
-  // 192.168.1.167 ip
-  // $urlVideo = str_replace('localhost', '10.0.2.2', $video['url']);
-  // $urlVideo = str_replace('localhost', '192.168.0.106', $video['url']);
-  // $urlVideo = str_replace('localhost', '192.168.1.167', $video['url']);
-  $urlVideo = str_replace('localhost', $ipLocal, $video['url']);
+  foreach ($videos as &$v) {
+    $v['url'] = str_replace('localhost', $ipLocal, $v['url']);
+  }
 
+  // // Se passar get_video.php?codigo=disp_01&refresh=true, reinicia o app
+  // if (isset($_GET['refresh']) && $_GET['refresh'] == 'true') {
+  //   $grupo = 'GRUPOGSP';
+  //   sendRefreshCommand($grupo);
+  // }
 
   echo json_encode([
-    'url' => $urlVideo,
-    'grupo' => $video['grupo'],
-    'ip_ws' => $ipLocal
+    'videos' => $videos,
+    'ip_ws' => $ipLocal,
+    'grupo' => $dispositivo['grupo'],
+
   ]);
 
 } catch (PDOException $ex) {
   echo json_encode(['error' => $ex->getMessage()]);
 }
 
-
-
-//  private static final String API_URL = "http://10.0.2.2/api_reprodutor/get_video.php?codigo=disp_01";
-// private static final String API_URL = "http://192.168.0.112/api_reprodutor/get_video.php?codigo=disp_02T";
+// enviar refresh ws
+function sendRefreshCommand($grupo)
+{
+  try {
+    $client = new Client("ws://{$_SERVER['SERVER_ADDR']}:8080"); // ip do servidor ws
+    $msg = json_encode(['command' => 'updatePlaylist', 'grupo' => $grupo]);
+    $client->send($msg);
+    $client->close();
+  } catch (\Exception $e) {
+    error_log("Erro ao enviar refresh para grupo $grupo: " . $e->getMessage());
+  }
+}

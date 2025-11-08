@@ -1,211 +1,188 @@
-// // JavaScript Document
+function associarDispositivo() {
+  let dispositivo = document.getElementById('dispositivo').value;
+  let video = document.getElementById('select_video').value;
 
-// /*
+  if (dispositivo === '' || video === '') {
+    mostrarMensagem('Por favor, preencha todos os campos.', 'danger');
+    return;
+  }
 
-// TemplateMo 596 Electric Xtra
+  $.ajax({
+    url: './controller/salvar_dados.php',
+    method: 'POST',
+    data: {
+      dispositivo: dispositivo,
+      video: video,
+      action: 'associar',
+    },
+    success: function (data) {
+      if (data > 0) {
+        mostrarMensagem('Dispositivo associado com sucesso!', 'success');
+        window.location.reload();
+      } else {
+        mostrarMensagem('Dispositivo não associado!', 'warning');
+      }
+    },
+  });
+}
 
-// https://templatemo.com/tm-596-electric-xtra
+function desassociarDispositivo(id_dispositivo, id_video) {
+  $.ajax({
+    url: './controller/salvar_dados.php',
+    method: 'POST',
+    data: {
+      id_dispositivo: id_dispositivo,
+      id_video: id_video,
+      action: 'desassociar',
+    },
+    success: function (data) {
+      console.log(data);
 
-// */
+      if (data > 0) {
+        mostrarMensagem('Dispositivo desassociado com sucesso!', 'success');
+        window.location.reload();
+        // $('#tr-' + id_dispositivo).remove();
+      } else {
+        mostrarMensagem('Dispositivo não desassociado!', 'warning');
+      }
+    },
+  });
+}
 
-// // Create floating particles
-//         // function createParticles() {
-//         //     const particlesContainer = document.getElementById('particles');
-//         //     const particleCount = 30;
+function mostrarMensagem(mensagem, tipo = 'success') {
+  const icones = {
+    success: '✅',
+    danger: '❌',
+    warning: '⚠️',
+    info: 'ℹ️',
+  };
 
-//         //     for (let i = 0; i < particleCount; i++) {
-//         //         const particle = document.createElement('div');
-//         //         particle.className = 'particle';
-//         //         particle.style.left = Math.random() * 100 + '%';
-//         //         particle.style.animationDelay = Math.random() * 15 + 's';
-//         //         particle.style.animationDuration = (Math.random() * 10 + 15) + 's';
+  const toast = document.createElement('div');
+  toast.className = `toast ${tipo}`;
+  toast.innerHTML = `
+      <span class="icon">${icones[tipo]}</span>
+      <span>${mensagem}</span>
+      <button class="close-btn">&times;</button>
+    `;
 
-//         //         // Randomly assign orange or blue color
-//         //         if (Math.random() > 0.5) {
-//         //             particle.style.setProperty('--particle-color', '#00B2FF');
-//         //             const before = particle.style.getPropertyValue('--particle-color');
-//         //             particle.style.background = '#00B2FF';
-//         //         }
+  document.getElementById('toast-container').appendChild(toast);
 
-//         //         particlesContainer.appendChild(particle);
-//         //     }
-//         // }
+  const closeBtn = toast.querySelector('.close-btn');
+  closeBtn.addEventListener('click', () => fecharToast(toast));
 
-//         // Mobile menu toggle
-//         const menuToggle = document.getElementById('menuToggle');
-//         const navLinks = document.getElementById('navLinks');
+  setTimeout(() => fecharToast(toast), 5000);
+}
 
-//         menuToggle.addEventListener('click', () => {
-//             menuToggle.classList.toggle('active');
-//             navLinks.classList.toggle('active');
-//         });
+function fecharToast(toast) {
+  toast.style.animation = 'slideOut 0.4s forwards';
+  setTimeout(() => toast.remove(), 400);
+}
 
-//         // Close mobile menu when clicking a link
-//         document.querySelectorAll('.nav-links a').forEach(link => {
-//             link.addEventListener('click', () => {
-//                 menuToggle.classList.remove('active');
-//                 navLinks.classList.remove('active');
-//             });
-//         });
+function salvarVideo() {
+  const formData = new FormData();
+  const arquivo = document.getElementById('arquivo').files[0];
 
-//         // Active navigation highlighting
-//         const sections = document.querySelectorAll('section');
-//         const navItems = document.querySelectorAll('.nav-link');
+  if (!arquivo) {
+    mostrarMensagem('Selecione um arquivo antes de enviar!', 'warning');
+    return;
+  }
 
-//         function updateActiveNav() {
-//             const scrollPosition = window.pageYOffset + 100;
+  formData.append('arquivo', arquivo);
+  formData.append('action', 'salvarVideo');
 
-//             sections.forEach((section, index) => {
-//                 const sectionTop = section.offsetTop;
-//                 const sectionHeight = section.offsetHeight;
+  $.ajax({
+    url: './controller/salvar_dados.php',
+    method: 'POST',
+    data: formData,
+    processData: false,
+    contentType: false,
+    success: function (response) {
+      console.log('Resposta:', response);
 
-//                 if (scrollPosition >= sectionTop && scrollPosition < sectionTop + sectionHeight) {
-//                     navItems.forEach(item => item.classList.remove('active'));
-//                     const currentNav = document.querySelector(`.nav-link[href="#${section.id}"]`);
-//                     if (currentNav) currentNav.classList.add('active');
-//                 }
-//             });
-//         }
+      try {
+        const data = JSON.parse(response);
 
-//         // Navbar scroll effect
-//         window.addEventListener('scroll', function() {
-//             const navbar = document.getElementById('navbar');
-//             if (window.scrollY > 50) {
-//                 navbar.classList.add('scrolled');
-//             } else {
-//                 navbar.classList.remove('scrolled');
-//             }
-//             updateActiveNav();
-//         });
+        if (data.success) {
+          mostrarMensagem('Vídeo enviado com sucesso!', 'success');
+          window.location.reload();
+        } else {
+          mostrarMensagem('Falha ao enviar vídeo.', 'danger');
+        }
+      } catch (e) {
+        console.error('Erro ao processar resposta:', e);
+        mostrarMensagem('Erro inesperado.', 'danger');
+      }
+    },
+    error: function (xhr, status, error) {
+      console.error('Erro na requisição:', error);
+      mostrarMensagem('Erro ao enviar o vídeo.', 'danger');
+    },
+  });
+}
 
-//         // Initial active nav update
-//         updateActiveNav();
+function excluir_video(id_video, video) {
+  $.ajax({
+    url: './controller/salvar_dados.php',
+    method: 'POST',
+    data: {
+      id_video: id_video,
+      video: video,
+      action: 'excluirVideo',
+    },
+    success: function (data) {
+      if (data > 0) {
+        mostrarMensagem('Video excluido com sucesso!', 'success');
+        $('#car-video-' + id_video).remove();
+      } else {
+        mostrarMensagem('Video excluido não associado!', 'warning');
+      }
+    },
+  });
+}
 
-//         // Smooth scrolling for navigation links
-//         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-//             anchor.addEventListener('click', function (e) {
-//                 e.preventDefault();
-//                 const target = document.querySelector(this.getAttribute('href'));
-//                 if (target) {
-//                     target.scrollIntoView({
-//                         behavior: 'smooth',
-//                         block: 'start'
-//                     });
-//                 }
-//             });
-//         });
+function criarDispositivo() {
+  let dispositivo = $('#dispositivo').val();
+  let grupo = 'GRUPOGSP';
 
-//         // Feature tabs functionality
-//         const tabs = document.querySelectorAll('.tab-item');
-//         const panels = document.querySelectorAll('.content-panel');
+  if (dispositivo === '' || grupo === '') {
+    mostrarMensagem('Por favor, preencha todos os campos.', 'danger');
+    return;
+  }
 
-//         tabs.forEach(tab => {
-//             tab.addEventListener('click', () => {
-//                 const tabId = tab.getAttribute('data-tab');
+  $.ajax({
+    url: './controller/salvar_dados.php',
+    method: 'POST',
+    data: {
+      dispositivo: dispositivo,
+      grupo: grupo,
+      action: 'salvarDispositivo',
+    },
+    success: function (data) {
+      if (data > 0) {
+        mostrarMensagem('Dispositivo criado com sucesso!', 'success');
+        window.location.reload();
+      } else {
+        mostrarMensagem('Dispositivo não criado!', 'warning');
+      }
+    },
+  });
+}
 
-//                 // Remove active class from all tabs and panels
-//                 tabs.forEach(t => t.classList.remove('active'));
-//                 panels.forEach(p => p.classList.remove('active'));
-
-//                 // Add active class to clicked tab and corresponding panel
-//                 tab.classList.add('active');
-//                 document.getElementById(tabId).classList.add('active');
-//             });
-//         });
-
-//         // Form submission
-//         document.getElementById('contactForm').addEventListener('submit', function(e) {
-//             e.preventDefault();
-//             // Add your form submission logic here
-//             alert('Message sent! We\'ll get back to you soon.');
-//             this.reset();
-//         });
-
-//         // Initialize particles
-//         createParticles();
-
-//         // Text rotation with character animation
-//         const textSets = document.querySelectorAll('.text-set');
-//         let currentIndex = 0;
-//         let isAnimating = false;
-
-//         function wrapTextInSpans(element) {
-//             const text = element.textContent;
-//             element.innerHTML = text.split('').map((char, i) =>
-//                 `<span class="char" style="animation-delay: ${i * 0.05}s">${char === ' ' ? '&nbsp;' : char}</span>`
-//             ).join('');
-//         }
-
-//         function animateTextIn(textSet) {
-//             const glitchText = textSet.querySelector('.glitch-text');
-//             const subtitle = textSet.querySelector('.subtitle');
-
-//             // Wrap text in spans for animation
-//             wrapTextInSpans(glitchText);
-
-//             // Update data attribute for glitch effect
-//             glitchText.setAttribute('data-text', glitchText.textContent);
-
-//             // Show subtitle after main text
-//             setTimeout(() => {
-//                 subtitle.classList.add('visible');
-//             }, 800);
-//         }
-
-//         function animateTextOut(textSet) {
-//             const chars = textSet.querySelectorAll('.char');
-//             const subtitle = textSet.querySelector('.subtitle');
-
-//             // Animate characters out
-//             chars.forEach((char, i) => {
-//                 char.style.animationDelay = `${i * 0.02}s`;
-//                 char.classList.add('out');
-//             });
-
-//             // Hide subtitle
-//             subtitle.classList.remove('visible');
-//         }
-
-//         function rotateText() {
-//             if (isAnimating) return;
-//             isAnimating = true;
-
-//             const currentSet = textSets[currentIndex];
-//             const nextIndex = (currentIndex + 1) % textSets.length;
-//             const nextSet = textSets[nextIndex];
-
-//             // Animate out current text
-//             animateTextOut(currentSet);
-
-//             // After out animation, switch sets
-//             setTimeout(() => {
-//                 currentSet.classList.remove('active');
-//                 nextSet.classList.add('active');
-//                 animateTextIn(nextSet);
-
-//                 currentIndex = nextIndex;
-//                 isAnimating = false;
-//             }, 600);
-//         }
-
-//         // Initialize first text set
-//         textSets[0].classList.add('active');
-//         animateTextIn(textSets[0]);
-
-//         // Start rotation after initial display
-//         setTimeout(() => {
-//             setInterval(rotateText, 5000); // Change every 5 seconds
-//         }, 4000);
-
-//         // Add random glitch effect
-//         setInterval(() => {
-//             const glitchTexts = document.querySelectorAll('.glitch-text');
-//             glitchTexts.forEach(text => {
-//                 if (Math.random() > 0.95) {
-//                     text.style.animation = 'none';
-//                     setTimeout(() => {
-//                         text.style.animation = '';
-//                     }, 200);
-//                 }
-//             });
-//         }, 3000);
+function deletarDispositivo(id_dispositivo) {
+  $.ajax({
+    url: './controller/salvar_dados.php',
+    method: 'POST',
+    data: {
+      id_dispositivo: id_dispositivo,
+      action: 'excluir_dispositivo',
+    },
+    success: function (data) {
+      if (data > 0) {
+        mostrarMensagem('Dispositivo excluído com sucesso!', 'success');
+        $('#tr_disposivo-' + id_dispositivo).remove();
+      } else {
+        mostrarMensagem('Dispositivo não excluído!', 'warning');
+      }
+    },
+  });
+}

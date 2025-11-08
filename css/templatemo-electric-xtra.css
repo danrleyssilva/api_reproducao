@@ -634,7 +634,7 @@ nav.scrolled {
   text-align: center;
   margin-top: 48px;
   margin-bottom: 30px;
-  background: linear-gradient(45deg, #ff5e00, #00b2ff);
+  background: #923c0a;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   text-transform: uppercase;
@@ -947,7 +947,7 @@ nav.scrolled {
 .submit-btn {
   width: 100%;
   padding: 15px;
-  background: linear-gradient(45deg, #923601, #014f70);
+  background: #014f70;
   color: white;
   border: none;
   border-radius: 5px;
@@ -962,7 +962,7 @@ nav.scrolled {
 
 .submit-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(255, 94, 0, 0.5);
+  box-shadow: 0 10px 30px rgb(2, 79, 112);
 }
 
 .contact-info {
@@ -1325,7 +1325,7 @@ footer {
 .styled-table tbody,
 body {
   scrollbar-width: thin; /* Firefox */
-  scrollbar-color: #ff5e00 #191716; /* thumb, track (Firefox aceita somente cores) */
+  scrollbar-color: #923c0a #191716; /* thumb, track (Firefox aceita somente cores) */
 }
 
 /* ---------- WebKit (Chrome/Edge/Opera/Safari) ---------- */
@@ -1371,3 +1371,195 @@ body::-webkit-scrollbar-corner {
 body::-webkit-scrollbar-thumb:hover {
   filter: brightness(1.05);
 }
+
+/*  */
+
+/* aplica em todos os selects do form */
+.form-group select {
+  width: 100%;
+  /* padding: 10px; */
+  background: rgba(0, 0, 0, 0.5); /* fundo escuro */
+  border: 1px solid #ff5e00; /* borda laranja */
+  color: #fff; /* texto branco */
+  font-size: 1rem;
+  border-radius: 5px;
+  font-family: 'Rajdhani', sans-serif;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  appearance: none; /* remove estilo padrão */
+  -webkit-appearance: none;
+  -moz-appearance: none;
+}
+
+/* seta personalizada */
+.form-group select {
+  background-image: linear-gradient(45deg, transparent 50%, #ff5e00 50%),
+    linear-gradient(135deg, #ff5e00 50%, transparent 50%);
+  background-position: calc(100% - 20px) calc(1em + 2px), calc(100% - 15px) calc(1em + 2px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+/* quando passa o mouse ou foca */
+.form-group select:hover,
+.form-group select:focus {
+  border-color: #ff5e00;
+  box-shadow: 0 0 10px rgba(255, 94, 0, 0.5);
+  /* background: rgba(0, 0, 0, 0.7); */
+  outline: none;
+}
+
+/* opções */
+.form-group select option {
+  background: #111;
+  color: #fff;
+}
+
+/* Container fixo no topo direito */
+#toast-container {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+/* Estilo geral do toast */
+.toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 260px;
+  max-width: 350px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+  color: #fff;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateX(100%);
+  animation: slideIn 0.4s forwards;
+}
+
+/* Tipos de mensagem */
+.toast.success {
+  background-color: #28a745;
+}
+.toast.danger {
+  background-color: #dc3545;
+}
+.toast.warning {
+  background-color: #ffc107;
+  color: #333;
+}
+.toast.info {
+  background-color: #17a2b8;
+}
+
+/* Ícones */
+.toast .icon {
+  margin-right: 8px;
+  font-size: 16px;
+}
+
+/* Botão de fechar */
+.toast .close-btn {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+  margin-left: 10px;
+}
+
+/* Animações */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideOut {
+  from {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+/* Container geral */
+.contact {
+  padding: 30px 20px;
+}
+
+/* Grid dos vídeos */
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+/* Card individual */
+.video-card {
+  background: #1f1f1f;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.video-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
+}
+
+/* Vídeo */
+.video-card video {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  display: block;
+}
+
+/* Informações abaixo do vídeo */
+.video-info {
+  padding: 10px;
+  background-color: #2a2a2a;
+  text-align: center;
+}
+
+.video-info span {
+  color: #fff;
+  font-size: 14px;
+  word-wrap: break-word;
+}
+
+/* Responsivo */
+@media (max-width: 768px) {
+  .video-card video {
+    height: 180px;
+  }
+}
+
+@media (max-width: 480px) {
+  .video-card video {
+    height: 160px;
+  }
+}
+
+

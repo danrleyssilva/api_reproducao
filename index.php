@@ -1,10 +1,24 @@
+<?php
+require_once 'class/dispositivosClass.php';
+require_once 'class/salvar_dadosClass.php';
+
+$dispositivosAssociados = (new dispositivosClass())->retornaDispositivoVideo();
+$videos = (new dispositivosClass())->retornaVideos();
+$dispositivos = (new salvarDadosClass())->retornarDispositivos();
+
+// echo '<pre>';
+// var_dump($dispositivos);
+$ipLocal = $_SERVER['SERVER_ADDR'];
+
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ELECTRIC XTRA - Cyberpunk Landing Page by TemplateMo</title>
+  <title>Manager</title>
   <!-- <link
     href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;700&display=swap"
     rel="stylesheet" /> -->
@@ -52,8 +66,9 @@ https://templatemo.com/tm-596-electric-xtra
         <!-- <span class="logo-text">ELECTRIC XTRA</span> -->
       </a>
       <ul class="nav-links" id="navLinks">
-        <li><a href="#home" class="nav-link">Home</a></li>
-        <li><a href="#features" class="nav-link">Videos</a></li>
+        <li><a href="index.php" class="nav-link">Home</a></li>
+        <li><a href="dispositivos.php" class="nav-link">Dispositivos</a></li>
+        <li><a href="videos.php" class="nav-link">Videos</a></li>
         <!-- <li><a href="#about" class="nav-link">About</a></li>
                 <li><a href="#contact" class="nav-link">Contact</a></li> -->
       </ul>
@@ -66,30 +81,44 @@ https://templatemo.com/tm-596-electric-xtra
   </nav>
 
   <section class="contact" id="contact">
+
+
+
     <h2 class="section-title">Associar Dispositivos</h2>
+    <!-- <button type="button" onclick="reiniciar()" class="submit-btn"  style="background-color: #4e3534;">Reiniciar Dispositivos</button> -->
     <div class="contact-container">
+      <div id="toast-container"></div>
       <div class="contact-form">
         <form id="contactForm">
           <div class="form-group">
             <label for="dispositivo">Dispositivo</label>
-            <input type="text" id="dispositivo" name="dispositivo" required />
+            <select name="dispositivo" id="dispositivo">
+
+              <option value="">Selecione</option>
+              <?php foreach ($dispositivos as $d): ?>
+                <option value="<?= $d['id'] ?>"><?= $d['codigo'] ?></option>
+              <?php endforeach; ?>
+
+            </select>
           </div>
           <div class="form-group">
-            <label for="name2">Video</label>
-            <!-- <input type="text" id="name2" name="name2" required /> -->
-            <select name="" id="name1">
+            <label for="select_video">Video</label>
+
+            <select name="select_video" id="select_video">
+
               <option value="">Selecione</option>
-              <option value="">video_1</option>
-              <option value="">video_2</option>
-              <option value="">video_3</option>
+              <?php foreach ($videos as $v): ?>
+                <option value="<?= $v['id_video'] ?>"><?= $v['url'] ?></option>
+              <?php endforeach; ?>
+
             </select>
           </div>
         </form>
-        <button type="submit" class="submit-btn">Associar</button>
+        <button type="button" class="submit-btn" id="btn_associar" onclick="associarDispositivo()">Associar</button>
       </div>
     </div>
 
-    <!-- <br /><br /><br /><br /><br /><br /><br /><br /><br /><br />-->
+
   </section>
 
 
@@ -105,66 +134,13 @@ https://templatemo.com/tm-596-electric-xtra
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td>Dispositivo 1</td>
-              <td>Video 1</td>
-              <td><button type="submit" class="submit-btn">Desassociar</button></td>
-            </tr>
-            <tr>
-              <td>Dispositivo 2</td>
-              <td>Video 2</td>
-              <td><button type="submit" class="submit-btn">Desassociar</button></td>
-            </tr>
-            <tr>
-              <td>Dispositivo 3</td>
-              <td>Video 3</td>
-              <td><button type="submit" class="submit-btn">Desassociar</button></td>
-            </tr>
-            <tr>
-              <td>Dispositivo 3</td>
-              <td>Video 3</td>
-              <td><button type="submit" class="submit-btn">Desassociar</button></td>
-            </tr>
-            <tr>
-              <td>Dispositivo 3</td>
-              <td>Video 3</td>
-              <td><button type="submit" class="submit-btn">Desassociar</button></td>
-            </tr>
-            <tr>
-              <td>Dispositivo 3</td>
-              <td>Video 3</td>
-              <td><button type="submit" class="submit-btn">Desassociar</button></td>
-            </tr>
-            <tr>
-              <td>Dispositivo 3</td>
-              <td>Video 3</td>
-              <td><button type="submit" class="submit-btn">Desassociar</button></td>
-            </tr>
-            <tr>
-              <td>Dispositivo 3</td>
-              <td>Video 3</td>
-              <td><button type="submit" class="submit-btn">Desassociar</button></td>
-            </tr>
-            <tr>
-              <td>Dispositivo 3</td>
-              <td>Video 3</td>
-              <td><button type="submit" class="submit-btn">Desassociar</button></td>
-            </tr>
-            <tr>
-              <td>Dispositivo 3</td>
-              <td>Video 3</td>
-              <td><button type="submit" class="submit-btn">Desassociar</button></td>
-            </tr>
-            <tr>
-              <td>Dispositivo 3</td>
-              <td>Video 3</td>
-              <td><button type="submit" class="submit-btn">Desassociar</button></td>
-            </tr>
-            <tr>
-              <td>Dispositivo 3</td>
-              <td>Video 3</td>
-              <td><button type="submit" class="submit-btn">Desassociar</button></td>
-            </tr>
+            <?php foreach ($dispositivosAssociados as $d): ?>
+              <tr id="tr-<?= $d['id_dispositivo'] ?>">
+                <td><?= $d['dispositivo'] ?></td>
+                <td><?= $d['video'] ?></td>
+                <td><button type="button" onclick="desassociarDispositivo(<?= $d['id_dispositivo'] ?>,<?= $d['id_video'] ?>)" class="submit-btn"  style="background-color: #4e3534;">Desassociar</button></td>
+              </tr>
+            <?php endforeach; ?>
           </tbody>
         </table>
       </div>
@@ -173,20 +149,37 @@ https://templatemo.com/tm-596-electric-xtra
 
 
   <!-- Footer -->
-  <footer>
-    <div class="footer-content">
-      <!-- <div class="footer-links">
-                <a href="#privacy">Privacy Policy</a>
-                <a href="#terms">Terms of Service</a>
-                <a href="#careers">Careers</a>
-            </div> -->
+  <footer style="margin-top:2.7em;">
+    <div class="footer-content" >
+
       <p class="copyright">
         Copyright ©2025 -
         <a href="https://logicsoftwares.com.br" target="_blank" rel="nofollow noopener">Logic Tecnologia & Inovação</a>
       </p>
     </div>
   </footer>
+
+  <script src="node_modules/jquery/dist/jquery.min.js"></script>
   <script src="app/templatemo-electric-scripts.js"></script>
+
 </body>
 
 </html>
+
+<script>
+function reiniciar() {
+  $.ajax({
+    url: '/api_reprodutor/get_video.php?refresh=true',
+    method: 'POST',
+
+    success: function (data) {
+      if (data > 0) {
+        mostrarMensagem('Dispositivo excluído com sucesso!', 'success');
+        $('#tr_disposivo-' + id_dispositivo).remove();
+      } else {
+        mostrarMensagem('Dispositivo não excluído!', 'warning');
+      }
+    },
+  });
+}
+</script>

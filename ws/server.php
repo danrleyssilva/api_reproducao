@@ -1,6 +1,10 @@
 <?php
-require __DIR__ . '/vendor/autoload.php';
+require '../vendor/autoload.php';
 
+
+// $path =   './vendor/autoload.php';
+// var_dump($path);
+// die();
 use Ratchet\MessageComponentInterface;
 use Ratchet\ConnectionInterface;
 
@@ -64,14 +68,14 @@ class VideoSyncServer implements MessageComponentInterface
         if (!isset($this->masterClients[$grupo])) {
           $this->masterClients[$grupo] = $from->resourceId;
 
-          // envia mensagem para o client dizendo que ele é master
+          // envia mensagem o status de master para o app
           $from->send(json_encode([
             'action' => 'setMaster',
             'status' => true
           ]));
           echo "Cliente {$from->resourceId} é MASTER do grupo {$grupo}\n";
         } else {
-          // não é master
+          // nao e master
           $from->send(json_encode([
             'action' => 'setMaster',
             'status' => false
@@ -90,23 +94,23 @@ class VideoSyncServer implements MessageComponentInterface
         //   echo "Cliente {$from->resourceId} sincronizado com vídeo do grupo {$grupo} na posição {$position}\n";
         // }
 
-          if (isset($this->grupoVideos[$grupo])) {
-              $videoInfo = $this->grupoVideos[$grupo];
+        if (isset($this->grupoVideos[$grupo])) {
+          $videoInfo = $this->grupoVideos[$grupo];
 
-              // Envia reloadAll para todos do grupo
-              foreach ($this->clients as $client) {
-                  if (isset($this->clientGroups[$client->resourceId]) && $this->clientGroups[$client->resourceId] === $grupo) {
-                      $client->send(json_encode([
-                          'action' => 'reloadAll',
-                          'url' => $videoInfo['url']
-                      ]));
-                  }
-              }
-
-              echo "Broadcast reloadAll enviado para grupo {$grupo}\n";
+          // Envia reloadAll para todos do grupo
+          foreach ($this->clients as $client) {
+            if (isset($this->clientGroups[$client->resourceId]) && $this->clientGroups[$client->resourceId] === $grupo) {
+              $client->send(json_encode([
+                'action' => 'reloadAll',
+                'url' => $videoInfo['url']
+              ]));
+            }
           }
 
-      break;
+          echo "Broadcast reloadAll enviado para grupo {$grupo}\n";
+        }
+
+        break;
 
       case 'start':
         $grupo = $data['grupo'] ?? 'default';
@@ -134,7 +138,7 @@ class VideoSyncServer implements MessageComponentInterface
 
         if (($this->masterClients[$grupo] ?? 0) !== $from->resourceId) {
           echo "Cliente {$from->resourceId} não é master, ignorando progress\n";
-          return; // ignora se não master
+          return; // ignora se nao master
         }
 
 
@@ -160,7 +164,7 @@ class VideoSyncServer implements MessageComponentInterface
             if ($client !== $from) {
               $clientGrupo = $this->clientGroups[$client->resourceId] ?? 'default';
 
-              // Só envia sync se cliente estiver conectado há mais de 3 segundos
+              // so envia sync se cliente estiver conectado ha mais de 3 segundos
               $connectTime = $this->clientConnectTime[$client->resourceId] ?? 0;
               if ($clientGrupo === $grupo && ($now - $connectTime > 3000)) {
                 $client->send($payload);
@@ -169,6 +173,20 @@ class VideoSyncServer implements MessageComponentInterface
           }
         }
         break;
+
+      case 'updatePlaylist':
+        $grupo = $data['grupo'] ?? 'default';
+        foreach ($this->clients as $client) {
+          $clientGrupo = $this->clientGroups[$client->resourceId] ?? 'default';
+          if ($clientGrupo === $grupo) {
+            $client->send(json_encode([
+              'action' => 'updatePlaylist'
+            ]));
+          }
+        }
+        echo "UpdatePlaylist enviado para grupo {$grupo}\n";
+        break;
+
 
       default:
         echo "Comando desconhecido de {$from->resourceId}: {$msg}\n";
